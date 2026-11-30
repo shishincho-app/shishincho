@@ -759,6 +759,31 @@ body.setup .setup-wrap{background:none}
 @keyframes numslam{0%{transform:scale(2.6);opacity:.2}55%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
 .stk-ribbon{position:relative;padding:10px 26px;font-weight:900;font-size:18px;color:#7A2E00;background:linear-gradient(180deg,#FFF3A0,#FFC400);border-radius:8px;box-shadow:0 5px 0 #C77700;animation:ribbon .6s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes ribbon{from{transform:scale(0) rotate(-8deg)}to{transform:scale(1) rotate(-2deg)}}
+
+/* calendar */
+.cal-h{display:flex;align-items:center;gap:8px}
+.cal-h h2{flex:1;text-align:center;font-size:22px;font-weight:900;margin:0}
+.cal-h .icon-btn{font-size:26px;font-weight:800;color:var(--primary);background:var(--card);box-shadow:var(--shadow);width:40px;height:40px;border-radius:14px}
+.cal-h .icon-btn[disabled]{opacity:.3;box-shadow:none}
+.cal{padding:14px 12px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-w span{font-size:11px;font-weight:800;color:var(--muted)}
+.cd{position:relative;aspect-ratio:1;max-width:100%;border-radius:12px;display:grid;place-items:center;font-family:var(--f-disp);font-weight:700;font-size:13px;color:var(--fg)}
+.cd.pad{visibility:hidden}
+.cd.fut{color:var(--line)}
+.cd em{font-style:normal;position:relative;z-index:1}
+.cd i{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:16px;color:#fff;background:color-mix(in srgb,var(--calm) 75%,var(--violet));animation:stamp .45s cubic-bezier(.2,1.8,.4,1) both;animation-delay:calc(var(--n)*18ms)}
+.cd.op em{display:none}
+.cd.ach i{background:var(--primary);box-shadow:0 3px 0 color-mix(in srgb,var(--primary) 60%,#000)}
+.cd.today{box-shadow:inset 0 0 0 2.5px var(--primary)}
+@keyframes stamp{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1);opacity:1}}
+.cal-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;padding-top:6px;border-top:2px solid var(--line)}
+.cal-sum b{display:block;font-family:var(--f-disp);font-size:26px;font-weight:800;color:var(--primary);line-height:1.1}
+.cal-sum span{font-size:11px;font-weight:800;color:var(--muted)}
+.cal-lg{display:flex;gap:14px;justify-content:center;font-size:12px;font-weight:700;color:var(--muted)}
+.cal-lg i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:11px;color:#fff;margin-right:4px;vertical-align:-4px}
+.l-op{background:color-mix(in srgb,var(--calm) 75%,var(--violet))}.l-ach{background:var(--primary)}
+@media (prefers-reduced-motion: reduce){.cd i{animation:none}}
 </style>
 
 <header id="bar"></header>
@@ -1052,8 +1077,25 @@ function quickRow(){const P=S.pomo, ev=isEvening(), nightKey=new Date().getHours
   return `<div class="quick"><button class="qbtn" data-act="${S.mit.for===todayKey()&&S.mit.title&&!S.mit.done?'mitFocus':'openPomo'}"><span class="qi"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span>${P.running||P.left?`<b class="num" data-pomo-time>${fmt(pomoRemain())}</b>`:`${P.work}分 集中`}<small>今日 ${pomoToday().n}回</small></span></button>
   ${ev?`<button class="qbtn dark" data-act="openTonight"><span class="qi"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></span><span>明日の準備<small>${set?'決めた ✓':'1番を1つ決める'}</small></span></button>`:''}</div>`;
 }
+// ---- calendar: a check on every day the app was opened (past activity counts as opened too) ----
+let calOff=0;
+function markOpen(){const t=todayKey();S.opens=S.opens||{};if(!S.opens[t]){S.opens[t]=1;save();}}
+const opened=k=>!!(S.opens&&S.opens[k])||kept(k)||!!((S.journal||{})[k]&&S.journal[k].length);
+function openedTotal(){const ks=new Set(Object.keys(S.opens||{}));Object.keys(S.days||{}).forEach(k=>{if(kept(k))ks.add(k)});
+  S.compasses.forEach(c=>[...c.starters,...c.habits,...(c.grad||[])].forEach(x=>Object.keys(x.log||{}).forEach(k=>ks.add(k))));Object.keys(S.journal||{}).forEach(k=>{if(S.journal[k].length)ks.add(k)});return ks.size;}
+function calendarHTML(){
+  const t=todayKey(),now=new Date(),base=new Date(now.getFullYear(),now.getMonth()+calOff,1),y=base.getFullYear(),m=base.getMonth(),dim=new Date(y,m+1,0).getDate(),lead=base.getDay();
+  let cells='',cnt=0,ach=0;for(let i=0;i<lead;i++)cells+='<span class="cd pad"></span>';
+  for(let d=1;d<=dim;d++){const k=key(new Date(y,m,d)),fut=k>t,op=!fut&&opened(k),a=!fut&&achieved(k);if(op)cnt++;if(a)ach++;
+    cells+=`<span class="cd ${fut?'fut':''} ${op?'op':''} ${a?'ach':''} ${k===t?'today':''}" style="--n:${d}"><em>${d}</em>${op?'<i>✓</i>':''}</span>`;}
+  const firstK=S.since||t, canPrev=key(new Date(y,m,0))>=firstK.slice(0,8)+'01'||key(new Date(y,m,0))>=firstK;
+  return `<section class="panel"><div class="cal-h"><button class="icon-btn" data-act="calMove" data-d="-1" aria-label="前の月" ${canPrev?'':'disabled'}>‹</button><h2>${y!==now.getFullYear()?y+'年':''}${m+1}月</h2><button class="icon-btn" data-act="calMove" data-d="1" aria-label="次の月" ${calOff>=0?'disabled':''}>›</button></div>
+  <div class="cal"><div class="cal-w">${['日','月','火','水','木','金','土'].map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-g">${cells}</div>
+  <div class="cal-sum"><div><b>${cnt}</b><span>日 開いた</span></div><div><b>${ach}</b><span>日 ノルマ達成</span></div><div><b>${openedTotal()}</b><span>日 通算</span></div></div>
+  <div class="cal-lg"><span><i class="l-op">✓</i>開いた日</span><span><i class="l-ach">✓</i>ノルマも達成</span></div></div></section>`;
+}
 function viewRecord(){
-  return `${heatHTML()}
+  return `${calendarHTML()}${heatHTML()}
   <button class="qbtn" data-act="openReview"><span class="qi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 108-8M4 4v4h4"/></svg></span><span>週末ふりかえり<small>${S.lastReview?`前回 ${S.lastReview.slice(5).replace('-','/')}`:'3分・+30 XP'}</small></span></button>
   ${journalListHTML()}
   ${foundationHTML()}
@@ -1659,6 +1701,7 @@ const A={
   editJournal(el){const k=el.dataset.day,e=(S.journal[k]||[]).find(x=>x.id===el.dataset.id);if(e)journalSheet(k,e);},
   toggleMic(){if(rec)stopRec();else startRec();},
   closeStreak(){$('#streak').hidden=true;sfx('pop');const f=afterStreak;afterStreak=null;if(f)setTimeout(f,60);},
+  calMove(el){calOff=Math.min(0,calOff+(+el.dataset.d));render();sfx('tick');},
   toggleEdit(){editMode=!editMode;render();sfx('tick');},
   fillTitle(el){const i=$('#'+el.dataset.f);if(i){i.value=el.dataset.t;}el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));sfx('tick');},
   toYesterday(){viewDay=key(addDays(new Date(),-1));render();scrollTo(0,0);sfx('swipe');},
@@ -2122,12 +2165,12 @@ setTimeout(()=>{const w=document.querySelector('.wrap');if(w)w.classList.remove(
 /* ---------- routing ---------- */
 function route(){let h=location.hash.slice(1);if(h==='rewards'){h='tips';history.replaceState(null,'','#tips');}if(h==='habits'){editMode=true;h='home';history.replaceState(null,'','#home');}tab=views[h]?h:'home';if(tab!=='home')editMode=false;render();scrollTo(0,0);}
 addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(viewDay&&viewDay!==key(addDays(new Date(),-1)))viewDay=null;applyFreezes();render();if(S.setup&&S.fx.splash&&S.lastSplash!==todayKey()){S.lastSplash=todayKey();save();showSplash();}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){markOpen();if(viewDay&&viewDay!==key(addDays(new Date(),-1)))viewDay=null;applyFreezes();render();if(S.setup&&S.fx.splash&&S.lastSplash!==todayKey()){S.lastSplash=todayKey();save();showSplash();}}});
 setInterval(()=>{if(S.setup&&!adding)applyTheme();},60000);
 
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
 try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
-load(); applyFreezes(); route(); scheduleLocal(); syncMeta(); requestAnimationFrame(()=>scrollTo(0,0));
+load(); markOpen(); applyFreezes(); route(); scheduleLocal(); syncMeta(); requestAnimationFrame(()=>scrollTo(0,0));
 if(S.setup&&S.fx.splash&&S.lastSplash!==todayKey()){S.lastSplash=todayKey();save();showSplash();}
 })();
 </script>
