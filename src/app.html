@@ -710,6 +710,55 @@ body.setup .setup-wrap{background:none}
 #streak.cold .stk-go{color:#3B2BD9}
 .stk-go:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 @media (prefers-reduced-motion: reduce){#streak .rays,.stk-flame{animation:none}}
+
+/* home today card */
+.tday{display:flex;gap:12px;align-items:stretch;padding:16px;border-radius:22px;background:var(--card);box-shadow:var(--shadow)}
+.tday-st{display:flex;align-items:center;gap:6px;padding-right:14px;border-right:2px solid var(--line)}
+.tday-st .flame path{fill:var(--soft)} .tday-st .flame.lit path.o{fill:var(--violet)} .tday-st .flame.lit path.i{fill:var(--calm)}
+.tday-st b{font-family:var(--f-disp);font-size:38px;font-weight:800;line-height:1;color:var(--violet)}
+.tday-st span{font-size:12px;font-weight:800;color:var(--muted);writing-mode:horizontal-tb}
+.tday-q{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.tday-q p{margin:0;font-size:13px;font-weight:700;color:var(--muted);line-height:1.4}
+.tday-q b{font-family:var(--f-disp);font-size:22px;color:var(--fg)} .tday-q b.ok{color:var(--primary)}
+.next{display:block;margin-top:-8px;font-size:13px;color:var(--muted);text-decoration:none;padding:0 4px}
+/* record rates */
+.rc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rc{padding:14px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+.rc.big{grid-column:1/-1;gap:6px}
+.rc small{font-size:12px;font-weight:800;color:var(--muted)}
+.rc b{font-family:var(--f-disp);font-size:34px;font-weight:800;line-height:1.05;color:var(--primary)}
+.rc.big b{font-size:56px}
+.rc b span{font-size:15px;color:var(--muted);margin-left:2px}
+.rc p{margin:0;font-size:13px;font-weight:700}
+.rc p strong{color:var(--primary);font-size:16px}
+.wk7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.wk7 div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--muted)}
+.wk7 i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--soft);border:2px solid var(--line)}
+.wk7 i.ok{background:var(--primary);border-color:var(--primary)} .wk7 i.kp{background:color-mix(in srgb,var(--calm) 50%,var(--soft));border-color:transparent} .wk7 i.fut{background:transparent;border-style:dashed}
+.wk7 .now{color:var(--primary)}
+.rates2{padding:6px 0}
+.rate{display:flex;flex-direction:column;gap:6px;padding:12px 18px}
+.rate+.rate{border-top:1px solid var(--line)}
+.rate-h{display:flex;gap:8px;align-items:baseline}.rate-h span{flex:1;font-weight:700}.rate-h b{font-family:var(--f-disp);font-size:18px;color:var(--primary)}
+.rate small{font-size:12px;color:var(--muted)}
+/* streak: louder */
+#stkFx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.stk-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.stk-flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+#streak.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+.stk-ring{position:absolute;left:50%;top:var(--y,34%);width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:6px solid rgba(255,255,255,.9);pointer-events:none;animation:ring .7s ease-out forwards}
+.stk-ring.big{border-width:10px;animation-duration:1s}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(4.2);opacity:0}}
+.stk-flame{transform-origin:50% 80%;transition:transform .12s}
+.stk-flame.boom{animation:flameboom .7s cubic-bezier(.2,1.6,.4,1),flicker 1.1s ease-in-out .7s infinite!important}
+@keyframes flameboom{0%{transform:scale(1)}35%{transform:scale(1.55) rotate(6deg)}100%{transform:scale(1)}}
+.stk-num{background:linear-gradient(180deg,#fff 30%,#FFE37A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2)) drop-shadow(0 0 24px rgba(255,230,120,.7));text-shadow:none}
+.stk-num.pop{animation:numslam .7s cubic-bezier(.2,1.8,.35,1)}
+@keyframes numslam{0%{transform:scale(2.6);opacity:.2}55%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
+.stk-ribbon{position:relative;padding:10px 26px;font-weight:900;font-size:18px;color:#7A2E00;background:linear-gradient(180deg,#FFF3A0,#FFC400);border-radius:8px;box-shadow:0 5px 0 #C77700;animation:ribbon .6s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes ribbon{from{transform:scale(0) rotate(-8deg)}to{transform:scale(1) rotate(-2deg)}}
 </style>
 
 <header id="bar"></header>
@@ -751,7 +800,7 @@ const STREAK_BADGES=[3,7,14,30,60,100,200,365], TOTAL_BADGES=[7,30,66,100,200,36
 const SLOTS=[['morning','朝'],['day','昼'],['night','夜'],['any','いつでも']];
 
 /* ---------- state ---------- */
-const MAX_GOALS=3, MAX_COMPASS=3;
+const MAX_GOALS=999, MAX_COMPASS=3;
 function fresh(){
   return {v:3,setup:false,compasses:[],cur:0,bg:'auto',fx:{sound:true,splash:true},pomo:{work:25,brk:5,mode:'work',running:false,endAt:0,left:0,round:0,focus:'',log:{}},
     rewards:[{id:uid(),title:'好きなものを食べに行く',cost:80},{id:uid(),title:'まる1日なにもしない日',cost:200,freeze:true}],
@@ -918,7 +967,7 @@ const TRAIL=[[18,140],[70,118],[118,124],[165,96],[205,104],[248,74],[282,82],[3
 function trailAt(f){const seg=[];let L=0;for(let i=1;i<TRAIL.length;i++){const d=Math.hypot(TRAIL[i][0]-TRAIL[i-1][0],TRAIL[i][1]-TRAIL[i-1][1]);seg.push(d);L+=d;}
   let t=Math.max(0,Math.min(1,f))*L;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const r=seg[i]?t/seg[i]:0;return [TRAIL[i][0]+(TRAIL[i+1][0]-TRAIL[i][0])*r,TRAIL[i][1]+(TRAIL[i+1][1]-TRAIL[i][1])*r];}t-=seg[i];}return TRAIL[TRAIL.length-1];}
 function mountainSVG(withTrail){
-  const c=cp(), gs=c.goals, n=gs.length, cl=climb(c), me=trailAt(.02+cl.frac*.98), st=c.created||S.since||todayKey();
+  const c=cp(), gs=c.goals, n=gs.length, st=c.created||S.since||todayKey();
   const cpFrac=(g,i)=>c.deadline&&g.due?Math.max(.08,Math.min(.95,daysBetween(st,g.due)/Math.max(1,daysBetween(st,c.deadline)))):(i+1)/(n+1);
   const cps=gs.map((g,i)=>{const [x,y]=trailAt(cpFrac(g,i));const ok=goalDone(g);return `<circle class="cp ${ok?'ok':''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`;}).join('');
   return `<svg class="mtn" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
@@ -926,7 +975,7 @@ function mountainSVG(withTrail){
   <path class="r2" d="M0 150v-30l60-28 50 22 60-40 44 26 52-30 34 14 40-46 60 60v52z"/>
   ${withTrail?`<polyline class="trail" points="${TRAIL.map(p=>p.join(',')).join(' ')}"/>${cps}
   <path class="flag" d="M322 40V18l16 6-16 6"/><rect class="flag" x="320.5" y="17" width="2" height="24"/>
-  <circle class="me" cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="8"/><circle cx="${me[0].toFixed(1)}" cy="${me[1].toFixed(1)}" r="3.5" fill="var(--primary)"/>`:''}
+`:''}
   <path class="r3" d="M0 150v-12c40-8 70-2 110-10s80-14 130-8 90 10 160 2v28z"/></svg>`;
 }
 function heroHTML(){
@@ -968,7 +1017,7 @@ function viewHome(){
     rows.push(row({act:'toggleTodo',edit:'editTodo',id:x.id,done:!!x.done,title:x.title,tag:'今日だけ',tc:'kt',sub:[x.carried?'昨日からのつづき':'',g?'🏁 '+esc(g.title):''].filter(Boolean).join('　')}));});
   const total=rows.length, done=rows.filter(r=>r.includes('aria-pressed="true"')).length;
   const yd=key(addDays(new Date(),-1)), [, ym, ydd]=yd.split('-').map(Number);
-  return `${y?'':climbCard()}
+  return `${y?'':todayCard()}
   ${y||!isNum(c)?'':`<section class="panel">${head('','ゴールの数字')}${gapCard(c,'updateCompassVal','')}</section>`}
   ${y?'':reviewBanner()+backupBanner()}
   ${y?'':moodHTML()}
@@ -979,6 +1028,13 @@ function viewHome(){
   ${y?'<button class="subtle c" data-act="toToday">今日に戻る</button>':(editMode?'':'<button class="subtle c" data-act="toYesterday">昨日の分をつける</button>')}</section>
   ${y?'':journalRow()}
   ${y?'':quickRow()}`;
+}
+function todayCard(){
+  const c=cp(), st=streak(), t=todayKey(), ds=dayStats(t), done=achieved(t), need=Math.max(0,S.dailyCount-ds.hb);
+  const nextG=c.goals.filter(g=>!goalDone(g)).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1)[0];
+  return `<div class="tday"><div class="tday-st"><svg class="flame ${kept(t)?'lit':''}" viewBox="0 0 30 34" width="34" height="38"><path class="o" d="M15 1c2 6 9 9 9 19a9 9 0 01-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-5 0-8 2-12z"/><path class="i" d="M15 17c1 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-5 .5 1 1 1.5 1.5 1.5 0-2 0-3 .5-4.5z"/></svg><b>${st}</b><span>日連続</span></div>
+  <div class="tday-q"><p>${done?'今日のノルマ<br><b class="ok">クリア！</b>':`今日のノルマ<br>あと <b>${need}</b> 個`}</p><div class="pbar"><i style="width:${Math.min(1,ds.hb/Math.max(1,S.dailyCount))*100}%"></i></div></div></div>
+  ${nextG?`<a class="next" href="#goals">🏁 次のチェックポイント：<b>${esc(nextG.title)}</b>${nextG.due?`（あと${daysLeft(nextG.due)}日）`:''}　›</a>`:''}`;
 }
 function climbCard(){
   const c=cp(), cl=climb(c), st=streak();
@@ -1032,21 +1088,23 @@ function donut(parts,size,stroke,center,sub){ // parts: [[value,color],...]
   const arcs=parts.filter(p=>p[0]>0).map(([v,c])=>{const len=v/tot*C,el=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${stroke}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"/>`;off+=len;return el;}).join('');
   return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--soft)" stroke-width="${stroke}"/>${arcs}${center!=null?`<text x="50%" y="${sub?'47%':'54%'}" text-anchor="middle" class="pie-c" font-size="${size*.2}" fill="var(--fg)">${center}</text>`:''}${sub?`<text x="50%" y="64%" text-anchor="middle" font-size="${size*.09}" fill="var(--muted)" font-weight="700">${sub}</text>`:''}</svg>`;
 }
+function bestStreak(){let best=0,run=0;const t=todayKey();for(let d=new Date((S.since||t)+'T12:00');key(d)<=t;d=addDays(d,1)){if(kept(key(d))){run++;best=Math.max(best,run);}else if(key(d)!==t)run=0;}return Math.max(best,streak());}
 function heatHTML(){
-  const now=new Date(), t=todayKey(), first=new Date(now.getFullYear(),now.getMonth(),1); let clr=0,kp=0,rest=0,n=0;
-  for(let d=new Date(first);key(d)<=t;d=addDays(d,1)){const k=key(d);if(k<(S.since||k)){continue}n++;if(achieved(k))clr++;else if(kept(k)||(S.days[k]||{}).frozen)kp++;else if(k!==t)rest++;}
-  const pend=n-clr-kp-rest, pct=n?Math.round(clr/n*100):0;
-  const pie=`<div class="pie-card">${donut([[clr,'var(--primary)'],[kp,'var(--calm)'],[rest,'var(--line)']],150,22,pct+'%','今月クリア')}
-    <div class="pie-legend"><span><i style="background:var(--primary)"></i>クリア<b>${clr}日</b></span><span><i style="background:var(--calm)"></i>少しやった<b>${kp}日</b></span><span><i style="background:var(--line)"></i>お休み<b>${rest}日</b></span>${pend?`<span style="color:var(--muted)"><i style="background:var(--soft)"></i>今日<b>これから</b></span>`:''}</div></div>`;
-  const wk=['日','月','火','水','木','金','土'];let week='';
-  for(let i=0;i<7;i++){const d=addDays(weekStart(),i),k=key(d),s2=dayStats(k),fut=k>t;
-    const f=fut?0:achieved(k)?1:Math.min(.95,(s2.hb/Math.max(1,S.dailyCount))*.8+(s2.st?.15:0));
-    week+=`<div class="${k===t?'now':''}">${donut([[f,achieved(k)?'var(--primary)':'var(--calm)'],[1-f,'transparent']],40,7,achieved(k)?'✓':null)}${wk[i]}</div>`;}
+  const now=new Date(), t=todayKey(), first=new Date(now.getFullYear(),now.getMonth(),1); let clr=0,n=0;
+  for(let d=new Date(first);key(d)<=t;d=addDays(d,1)){const k=key(d);if(k<(S.since||k))continue;if(k===t&&!achieved(k))continue;n++;if(achieved(k))clr++;}
+  const pct=n?Math.round(clr/n*100):0;
+  const wk=['日','月','火','水','木','金','土'];let week='',wc=0,wn=0;
+  for(let i=0;i<7;i++){const k=key(addDays(weekStart(),i)),fut=k>t,a=achieved(k),kp=kept(k);if(!fut&&!(k===t&&!a)){wn++;if(a)wc++;}
+    week+=`<div class="${k===t?'now':''}"><i class="${fut?'fut':a?'ok':kp?'kp':''}">${a?'✓':''}</i>${wk[i]}</div>`;}
   const c=cp(), rates=c.habits.map(h=>{const st=c.created||S.since||t, days=Math.max(1,Math.min(30,daysBetween(st,t)+1));let dn=0;for(let i=0;i<days;i++)if(h.log[key(addDays(now,-i))])dn++;
-    const r=h.freq<7?Math.min(1,dn/(days/7*h.freq)):dn/days;return `<div class="item">${donut([[r,'var(--primary)'],[1-r,'transparent']],40,7)}<span class="t"><span>${esc(h.title)}</span><span class="sub">最近${days}日で${dn}回</span></span><span class="pc">${Math.round(r*100)}%</span></div>`;}).join('');
-  return `<section class="panel">${head('','今月',`<span class="side num">通算 ${totalDays()}日 · ${climb().steps.toLocaleString()}歩</span>`)}${pie}</section>
-  <section class="panel">${head('','今週')}<div class="days7">${week}</div></section>
-  ${rates?`<section class="panel">${head('','毎日やることの達成率')}<div class="list rates">${rates}</div></section>`:''}`;
+    const r=h.freq<7?Math.min(1,dn/(days/7*h.freq)):dn/days;return `<div class="rate"><div class="rate-h"><span>${esc(h.title)}</span><b>${Math.round(r*100)}%</b></div><div class="pbar"><i style="width:${r*100}%"></i></div><small>最近${days}日で${dn}回${h.freq<7?`（目標 週${h.freq}回）`:''}</small></div>`;}).join('');
+  return `<section class="panel">${head('','達成率')}
+  <div class="rc-grid"><div class="rc big"><small>今月</small><b>${pct}<span>%</span></b><p>${n}日中 <strong>${clr}日</strong> ノルマ達成</p><div class="pbar"><i style="width:${pct}%"></i></div></div>
+   <div class="rc"><small>今週</small><b>${wc}<span>/${wn||0}日</span></b><p>ノルマ達成</p></div>
+   <div class="rc"><small>連続</small><b>${streak()}<span>日</span></b><p>最長 ${bestStreak()}日</p></div></div>
+  <div class="wk7">${week}</div>
+  <p class="hint" style="margin:0;font-size:12px;color:var(--muted)">「ノルマ達成」＝毎日やることを1日${S.dailyCount}個以上やった日（今日は、達成したら数えます）</p></section>
+  ${rates?`<section class="panel">${head('','毎日やることの実行率')}<div class="list rates2">${rates}</div></section>`:''}`;
 }
 function cpStatus(g){if(goalDone(g))return ['クリア！','ok'];if(g.due&&daysLeft(g.due)<0)return ['期限すぎ','over'];return ['挑戦中','go'];}
 function viewGoals(){
@@ -1069,7 +1127,7 @@ function viewGoals(){
       ${n?`<div class="list flat">${g.tasks.map(t=>`<div class="item tap ${t.done?'done':''}" data-act="toggleTask" data-g="${g.id}" data-id="${t.id}" role="button" tabindex="0" aria-pressed="${t.done}"><span class="check">${CHECK}</span><span class="t"><span>${esc(t.title)}</span></span>${!t.done&&!inToday(t)?`<button class="mini" data-act="taskToToday" data-g="${g.id}" data-id="${t.id}">今日やる</button>`:''}<button class="more" data-act="editTask" data-g="${g.id}" data-id="${t.id}" aria-label="編集">${DOTS}</button></div>`).join('')}
         <div class="item"><button class="add-task" data-act="addTask" data-g="${g.id}">＋ やること</button></div></div>`:''}
       ${done?`<button class="subtle c" data-act="unclearGoal" data-id="${g.id}">クリアを取り消す</button>`:`<button class="btn cp-clear" data-act="clearGoal" data-id="${g.id}">🏁 クリアにする</button>`}</article>`;}).join('');
-  return `<p class="lead" style="margin:0">チェックポイント＝山頂までの途中の目印。やることを片づけるか、数字が届いたら「クリア」。</p>
+  return `<p class="lead" style="margin:0">チェックポイント＝ゴールまでの途中の目印。やることを片づけるか、数字が届いたら「クリア」。</p>
   ${cards}
   ${c.goals.length<MAX_GOALS?`<button class="add" data-act="addGoal">＋ チェックポイント</button>`:''}
   <button class="plan" data-act="editPlan" style="text-align:left;border:0">${c.obstacle||c.plan?`<p class="if">ピンチ：${esc(c.obstacle||'—')}</p><p class="then">→ ${esc(c.plan||'—')}</p>`:'<p class="then">＋ ピンチのときの行動を決める</p>'}</button>`;
@@ -1102,7 +1160,7 @@ function viewSetup(){
     <div class="field"><input id="s1" value="${esc(draft.text)}" placeholder="例：英語で日常会話ができるようになる" aria-label="ゴール"></div>
     ${swatches(draft.theme)}
     <details class="adv"><summary>理由・期限（任意）</summary>${fld('s2','なぜやるのか',draft.why,'textarea')}${fld('s3','期限',draft.deadline,'date')}</details>`;
-  if(step===1) body=`<h1 class="setup-h"><span class="duo">チェックポイント</span>は？</h1><p class="setup-p">期限つきで、3つまで。あとでもOK。</p>
+  if(step===1) body=`<h1 class="setup-h"><span class="duo">チェックポイント</span>は？</h1><p class="setup-p">期限つきで、いくつでも。あとで追加もできます。</p>
     ${[0,1,2].map(i=>`<div class="goal-in"><input id="sg${i}" value="${esc(draft.goals[i]||'')}" placeholder="${['例：英検2級に合格','例：単語を2000語覚える','例：英語で10分話せる'][i]}" aria-label="チェックポイント ${i+1}"><input id="sd${i}" type="date" value="${esc((draft.gdue||[])[i]||'')}" aria-label="期限 ${i+1}"></div>`).join('')}`;
   if(step===2){const ss=[...new Set([...starterSuggestionsFor(draft.text),...draft.sextra])].slice(0,8), hs=[...new Set([...suggestionsFor(draft.text),...draft.extra])];
     body=`<h1 class="setup-h">毎日<span class="duo">やること</span></h1><p class="setup-p">タップで選ぶ。小さいほど続きます。</p>
@@ -1416,7 +1474,7 @@ function restoreFrom(txt){
 }
 const rewardFreezeFld=on=>`<label class="toggle" for="r3"><span>おやすみ券付き（休む日用）</span><input type="checkbox" id="r3" ${on?'checked':''}></label>`;
 
-function floatXP(el,n){try{const r=el.getBoundingClientRect(),f=document.createElement('span');f.className='fxp';f.textContent='+1歩';f.style.left=(r.right-56)+'px';f.style.top=(r.top+r.height/2-14)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950);}catch(e){}}
+function floatXP(el,n){try{const r=el.getBoundingClientRect(),f=document.createElement('span');f.className='fxp';f.textContent=['ナイス！','いいね！','その調子！','+1'][Math.random()*4|0];f.style.left=(r.right-56)+'px';f.style.top=(r.top+r.height/2-14)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950);}catch(e){}}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click();}});
 
 function carryTodos(c){const t=todayKey();(c.todos||[]).forEach(x=>{if(!x.done&&x.date<t){x.date=t;x.carried=true;}});
@@ -1462,7 +1520,7 @@ const TIPS=[
  ['続ける','調子の悪い日の「最低ライン」','「疲れた日は1行だけ」など、最低ラインを決めておくと、ゼロの日がなくなる。'],
  ['目標','ゴールは具体的に','「がんばる」より「12月までに英検2級」。具体的で少し難しい目標ほど、成果が出やすい。'],
  ['目標','期限を決める','期限があると、今日やるべき量が見えてくる。',['editCompass','','ゴールに期限を入れる']],
- ['目標','ゴールを分ける','山頂まで一気には登れない。途中のチェックポイントを3つ決める。',['goMap','','チェックポイントを見る']],
+ ['目標','ゴールを分ける','ゴールには一気に届かない。途中のチェックポイントを決めて、ひとつずつクリアする。',['goMap','','チェックポイントを見る']],
  ['目標','数字で追えるものは数字で','「単語 1200 / 2000語」のように数字が見えると、前に進んでいる実感がわく。'],
  ['目標','「なぜやるか」を書いておく','やる気が落ちたときに戻ってこられる場所になる。'],
  ['目標','結果より行動を目標にする','結果はコントロールしにくい。でも「毎日30分勉強する」は自分で決められる。'],
@@ -1731,6 +1789,17 @@ function air(t,dur,from,to,vol){
 }
 function blip(f,t,vol,dur){const o=AC.createOscillator(),g=AC.createGain();o.type='square';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=f*3;
   o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+(dur||.05));env(g,t,.001,vol,dur||.05);o.connect(lp).connect(g).connect(bus);o.start(t);o.stop(t+(dur||.05)+.02);}
+function sq(f,t,dur,vol){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='square';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=f*4;env(g,t,.003,vol,dur);o.connect(lp).connect(g).connect(bus);o.start(t);o.stop(t+dur+.02);}
+function kick(t,vol){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);env(g,t,.002,vol,.32);o.connect(g).connect(bus);o.start(t);o.stop(t+.36);}
+function noiseBuf(d){const n=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return n;}
+function snare(t,vol){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(.25);f.type='highpass';f.frequency.value=1400;env(g,t,.002,vol,.18);s.connect(f).connect(g).connect(bus);s.start(t);const o=AC.createOscillator(),g2=AC.createGain();o.frequency.value=190;env(g2,t,.002,vol*.6,.09);o.connect(g2).connect(bus);o.start(t);o.stop(t+.12);}
+function hat(t,vol){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(.06);f.type='highpass';f.frequency.value=7500;env(g,t,.001,vol,.045);s.connect(f).connect(g).connect(bus);s.start(t);}
+function crash(t,vol){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf(1.1);f.type='highpass';f.frequency.value=4500;env(g,t,.002,vol,1);s.connect(f).connect(g).connect(bus);s.start(t);}
+function riser(t,dur){const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(1400,t+dur);lp.type='lowpass';lp.frequency.setValueAtTime(600,t);lp.frequency.exponentialRampToValueAtTime(6000,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(lp).connect(g).connect(bus);o.start(t);o.stop(t+dur+.02);air(t,dur,500,9000,.12);}
+function brass(fs,t,dur,vol){fs.forEach(f=>[-9,9].forEach(c=>{const o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;lp.type='lowpass';lp.Q.value=2;
+  lp.frequency.setValueAtTime(500,t);lp.frequency.exponentialRampToValueAtTime(4200,t+.06);lp.frequency.exponentialRampToValueAtTime(1400,t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(lp).connect(g).connect(bus);o.start(t);o.stop(t+dur+.05);}));}
 function sfx(name){
   if(!audio())return; const t=AC.currentTime+.012;
   try{
@@ -1748,7 +1817,15 @@ function sfx(name){
     [N.D6,N.Fs6,N.A6].forEach(f=>bell(f,t+.68,.32,.07,2,1));}
   if(name==='focus'){sub(N.D3/2,t,.18,.45);bell(N.A5,t+.02,.12,.1,2,1);bell(N.D6,t+.1,.16,.1,2,1);}
   if(name==='pause'){bell(N.D6,t,.1,.08,2,1);bell(N.A5,t+.08,.12,.08,2,1);}
-  if(name==='stkTick'){const f=[N.D5,N.E5,N.Fs5,N.A5,N.B5,N.D6,N.E6,N.Fs6,N.A6,N.B6][Math.min(9,sfx.step|0)];bell(f,t,.09,.16,2,1.6);blip(f*2,t,.05,.03);}
+  if(name==='kick'){kick(t,.9);}
+  if(name==='stkTick'){const st=sfx.step|0,f=987.77*Math.pow(2,st/12);sq(f,t,.05,.07);sq(f*1.335,t+.045,.09,.07);if(st%3===0)kick(t,.35);hat(t+.02,.05);}
+  if(name==='stkRise'){riser(t,.55);for(let i=0;i<8;i++)hat(t+i*.06,.03+i*.006);}
+  if(name==='stkFinal'){kick(t,1);snare(t,.5);crash(t,.35);
+    brass([146.83,220,293.66,369.99,440],t+.02,.75,.09);
+    [587.33,739.99,880,1174.66,1479.98,1760,2349.32].forEach((f,i)=>bell(f,t+.12+i*.05,.18,.12,2,1.6,(i%2?.4:-.4)));
+    kick(t+.42,.6);brass([196,246.94,293.66,392,493.88],t+.42,.9,.08);snare(t+.42,.35);}
+  if(name==='stkStamp'){kick(t,.7);snare(t,.25);sq(1975.53,t,.06,.06);}
+  if(name==='stkTickOld'){const f=[N.D5,N.E5,N.Fs5,N.A5,N.B5,N.D6,N.E6,N.Fs6,N.A6,N.B6][Math.min(9,sfx.step|0)];bell(f,t,.09,.16,2,1.6);blip(f*2,t,.05,.03);}
   if(name==='stkWhoosh'){air(t,.45,300,8000,.16);sub(N.D3/2,t+.38,.35,.6);}
   if(name==='stkBoom'){sub(N.D3/2,t,.45,.75);air(t,.3,800,9000,.14);
     [N.D5,N.Fs5,N.A5,N.D6,N.Fs6,N.A6,N.D6*2].forEach((f,i)=>bell(f,t+.05+i*.055,.22,.14,2,1.5,(i%2?.4:-.4)));
@@ -1786,7 +1863,7 @@ function showSplash(){
     <blockquote class="sp-q"><p aria-label="${esc(q)}">${chars}</p><cite>— ${esc(who)}</cite></blockquote>
     <div class="sp-main"><p class="eyebrow">ゴール${S.compasses.length>1?` ${S.cur+1}/${S.compasses.length}`:''}</p>
     <h1>${esc(cp().text)}</h1>
-    <div class="sp-streak"><svg class="flame ${st?'lit':''}" viewBox="0 0 30 34" width="26" height="30"><path class="o" d="M15 1c2 6 9 9 9 19a9 9 0 01-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-5 0-8 2-12z"/><path class="i" d="M15 17c1 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-5 .5 1 1 1.5 1.5 1.5 0-2 0-3 .5-4.5z"/></svg><span>山頂まで あと <b>${climb().left.toLocaleString()}</b> 歩${st?` · 連続${st}日`:''}</span></div>
+    <div class="sp-streak"><svg class="flame ${st?'lit':''}" viewBox="0 0 30 34" width="26" height="30"><path class="o" d="M15 1c2 6 9 9 9 19a9 9 0 01-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-5 0-8 2-12z"/><path class="i" d="M15 17c1 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-5 .5 1 1 1.5 1.5 1.5 0-2 0-3 .5-4.5z"/></svg><span>${st?`<b>${st}</b> 日連続中`:'今日から連続記録をはじめよう'}</span></div>
     <button type="button" class="sp-go" data-act="enter">${doneToday?'今日もひらく':'今日をはじめる'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>`;
   sp.hidden=false; sp.classList.remove('out');
   sp.onclick=e=>{if(!e.target.closest('[data-act]'))dismissSplash();};
@@ -1803,25 +1880,40 @@ function showStreak(mode){ // mode: 'open' (first open of the day) | 'extend' (f
     :st?`今日ひとつやれば <b>${st+1}日</b> 連続！`:'今日から連続記録をはじめよう';
   const cold=!st&&mode!=='extend';
   el.className=cold?'cold':'';
-  el.innerHTML=`<div class="rays"></div>
+  const ms=[3,7,14,30,50,100,150,200,365,500,1000];const rib=to>0&&(ms.includes(to)||to%100===0)?(to===7?'1週間 達成！':to===30?'1か月 達成！':to===365?'1年 達成！':`${to}日 達成！`):'';
+  el.innerHTML=`<canvas id="stkFx"></canvas><div class="stk-flash"></div><div class="rays"></div>
   <svg class="stk-flame" viewBox="0 0 30 34" aria-hidden="true"><path class="o" d="M15 1c2 6 9 9 9 19a9 9 0 01-18 0c0-5 3-7 4-11 1 3 2 4 3 4 0-5 0-8 2-12z"/><path class="i" d="M15 17c1 3 4 4 4 8a4 4 0 01-8 0c0-2 1-3 2-5 .5 1 1 1.5 1.5 1.5 0-2 0-3 .5-4.5z"/></svg>
   <div class="stk-num" id="stkN" aria-live="polite">${from}</div>
-  <h2>${st?'日連続！':'連続記録'}</h2>
+  <h2>${st?'日連続！':'連続記録'}</h2>${rib?`<div class="stk-ribbon" id="stkRib" hidden>🏆 ${rib}</div>`:''}
   <p class="msg">${msg}</p>
   <div class="stk-week">${week}</div>
   ${S.freezes?`<span class="stk-frz">${SNOW('#fff',13)} おやすみ券 ${S.freezes}枚</span>`:''}
   <button class="stk-go" data-act="closeStreak">${mode==='extend'?'つづける':'今日をはじめる'}</button>`;
   el.hidden=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, n=$('#stkN');
-  sfx('stkWhoosh');
-  const steps=Math.max(0,to-from), dur=reduce?0:Math.min(1400,Math.max(500,steps*70)), t0=performance.now()+420;let last=from;sfx.step=0;
-  const finish=()=>{n.textContent=to;n.classList.remove('tick');void n.offsetWidth;n.classList.add('pop');if(to>0){sfx('stkBoom');burst();}
+  sfx('stkRise');embers(el,reduce);
+  const fl=el.querySelector('.stk-flame'),ring=(big)=>{const r=document.createElement('div');r.className='stk-ring'+(big?' big':'');el.appendChild(r);setTimeout(()=>r.remove(),1100);};
+  const steps=Math.max(0,to-from), dur=reduce?0:Math.min(1600,Math.max(600,steps*80)), t0=performance.now()+560;let last=from;sfx.step=0;
+  const finish=()=>{n.textContent=to;n.classList.remove('tick');void n.offsetWidth;n.classList.add('pop');fl.style.transform='';
+    if(to>0){sfx('stkFinal');if(!reduce){const fx=el.querySelector('.stk-flash');fx.classList.add('go');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');fl.classList.add('boom');ring(true);setTimeout(()=>ring(true),140);setTimeout(()=>ring(false),300);emberBurst();burst();setTimeout(burst,420);}
+      if(navigator.vibrate)try{navigator.vibrate([30,40,80]);}catch(e){}
+      const rb=$('#stkRib');if(rb)setTimeout(()=>{rb.hidden=false;sfx('stkStamp');},650);}
     el.querySelectorAll('.stk-week i').forEach((d,i)=>setTimeout(()=>{d.classList.add('show');if(d.classList.contains('on'))sfx('stkDot');},reduce?0:120+i*90));};
   if(!steps||reduce){setTimeout(finish,reduce?0:450);return}
   (function f(now){const p=Math.min(1,Math.max(0,(now-t0)/dur)),v=Math.round(from+(to-from)*(1-Math.pow(1-p,2)));
-    if(v!==last){last=v;n.textContent=v;n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick');sfx.step=Math.round((v-from)/Math.max(1,steps)*9);if(steps<=14||v%Math.ceil(steps/14)===0)sfx('stkTick');}
+    if(v!==last){last=v;n.textContent=v;n.classList.remove('tick');void n.offsetWidth;n.classList.add('tick');fl.style.transform=`scale(${1+p*.35})`;sfx.step=Math.round((v-from)/Math.max(1,steps)*12);if(steps<=16||v%Math.ceil(steps/16)===0){sfx('stkTick');if(steps<=16)ring(false);}}
     if(p<1)requestAnimationFrame(f);else finish();})(performance.now());
 }
+let emberState=null;
+function embers(el,reduce){const cv=el.querySelector('#stkFx');if(!cv||reduce)return;const dpr=devicePixelRatio||1,W=cv.width=el.clientWidth*dpr,H=cv.height=el.clientHeight*dpr,x=cv.getContext('2d');
+  const P=[],cols=['#FFF6B0','#FFD400','#FF9A00','#FFFFFF'];emberState={P,W,H,dpr};
+  (function tick(){if(el.hidden){emberState=null;x.clearRect(0,0,W,H);return}
+    for(let i=0;i<3;i++)P.push({x:W*(.2+Math.random()*.6),y:H+10,vx:(Math.random()-.5)*.8*dpr,vy:-(1.2+Math.random()*2.6)*dpr,r:(1+Math.random()*3)*dpr,c:cols[Math.random()*4|0],life:1});
+    x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx+Math.sin((p.y+i)/40)*.6*dpr;p.y+=p.vy;p.vy*=p.burst?.97:1;p.vx*=p.burst?.97:1;p.life-=p.burst?.012:.004;
+      if(p.life<=0||p.y<-20){P.splice(i,1);continue}x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill();}
+    x.globalAlpha=1;x.globalCompositeOperation='source-over';requestAnimationFrame(tick);})();}
+function emberBurst(){if(!emberState)return;const {P,W,H,dpr}=emberState,cx=W/2,cy=H*.3;for(let i=0;i<140;i++){const a=Math.random()*6.283,sp=(3+Math.random()*9)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:(1.5+Math.random()*3.5)*dpr,c:['#FFFFFF','#FFE14D','#FF9A00','#FFF6B0'][i%4],life:1,burst:1});}}
 function dismissSplash(){
   const sp=$('#splash'); if(sp.hidden||sp.classList.contains('out'))return;
   sp.classList.add('out');
