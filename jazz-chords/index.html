@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ジャズコード鍵盤帳</title>
-<meta name="claude:search" content="ジャズピアノのコード辞典アプリ。ルートと種類を選ぶと、押さえる鍵盤が色つきで表示され、展開形、シェル、ルートレス、両手、ドロップ2・3の押さえ方を音で確かめられる。コードを自由に並べて再生・保存する機能、II-V-Iの連結、鍵盤からコード名を調べる逆引き、押さえ方クイズつき。濃紺の帯に大きなコード名と鍵盤が載るデザイン。Jazz piano chord dictionary, voicings and inversions finder.">
+<meta name="claude:search" content="ジャズピアノのコード辞典アプリ。ルートと種類を選ぶと、押さえる鍵盤が色つきで表示され、展開形、シェル、ルートレス、両手、ドロップ2・3の押さえ方を音で確かめられる。コードを自由に並べて再生・保存する機能、II-V-I、循環、ブルース、スタンダードなど定番進行の通し再生（両手・左手の弾き方つき）、鍵盤からコード名を調べる逆引き、押さえ方クイズつき。濃紺の帯に大きなコード名と鍵盤が載るデザイン。Jazz piano chord dictionary, voicings and inversions finder.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b0820);--ink:light-dark(#000,#f4f4f4);--soft:light-dark(#f4f4f4,#1a1538);--line:light-dark(#c0c0c0,#4b4670);--sub:light-dark(#444,#c0c0c0);
@@ -65,12 +65,18 @@ button:disabled{opacity:.4;cursor:default}
 .edit{background:var(--soft);padding:12px;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.edit b{font:700 24px var(--serif);margin-inline-end:6px}.edit select{width:auto;max-width:100%}
 .seq{margin:0}.seq .it{position:relative;display:flex}.seq .card{flex:1;padding-inline-end:52px}.seq .card b{font:700 24px var(--serif)}.seq .grip{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--sub);touch-action:none;cursor:grab;font-size:20px}
 .seq .it.over{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}.seq .it.drag{opacity:.45}.seq .it.now .card{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}.opts label{font-weight:700;font-size:14px}.opts label:nth-child(2){grid-column:span 2}
+@media(min-width:601px){#lsel{display:none}}@media(max-width:600px){#lcat,#llist{display:none}}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-top:1.5px solid var(--ink);border-left:1.5px solid var(--ink)}
+.bar{display:flex;flex-wrap:wrap;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}.bar button{flex:1 1 50%;border:0;border-radius:0;min-height:62px;padding:6px 8px;text-align:start;font:700 clamp(15px,2.1vw,22px)/1.15 var(--serif);overflow-wrap:anywhere}.bar span{display:block;font:400 13px/1.3 "Zen Kaku Gothic New",sans-serif;opacity:.75;margin-top:3px}
+.bar button.now{background:var(--gold);color:#110c2d}
+@media(max-width:600px){.chart{grid-template-columns:repeat(2,minmax(0,1fr))}.bar button{font-size:18px}.opts{grid-template-columns:1fr 1fr}}
 .two{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.saved{display:grid;gap:6px;margin-block:10px}.saved div{display:flex;gap:6px}.saved button:first-child{flex:1;text-align:start}
 [hidden]{display:none!important}
 @media(max-width:600px){nav{width:100%;justify-content:space-between}nav button{padding-inline:7px;font-size:15px}.head{flex-wrap:wrap;gap:8px 12px}.play button{padding-inline:9px;font-size:14px}.t{padding:2px 7px}.t b{font-size:16px}.card{padding:10px}}
 </style></head><body>
 <div class="top"><div class="w"><h1>ジャズコード鍵盤帳</h1>
-<nav role="tablist" id="nav"><button role="tab" data-v="chords">コード</button><button role="tab" data-v="sequence">並べる</button><button role="tab" data-v="two-five">II–V–I</button><button role="tab" data-v="lookup">逆引き</button><button role="tab" data-v="quiz">練習</button></nav></div></div>
+<nav role="tablist" id="nav"><button role="tab" data-v="chords">コード</button><button role="tab" data-v="sequence">並べる</button><button role="tab" data-v="two-five">定番進行</button><button role="tab" data-v="lookup">逆引き</button><button role="tab" data-v="quiz">練習</button></nav></div></div>
 
 <div class="hero stick" id="hero"><div class="w">
 <div class="head"><div><div class="sym" id="sym" aria-live="polite"></div><div class="info" id="info"></div></div>
@@ -96,10 +102,12 @@ button:disabled{opacity:.4;cursor:default}
 <div><h3><label for="sname">名前をつけて保存</label></h3><div class="row add"><input id="sname" maxlength="40" placeholder="例：練習用のイントロ"><button id="ssave">保存</button></div><div class="saved" id="saved"></div><p class="sub">この端末のブラウザに保存されます。</p><div class="row"><button id="scopy">コード名をコピー</button></div></div></div>
 </div></section>
 
-<section id="v-two-five" hidden><div class="w narrow">
-<div><h2>II–V–Iを最小の動きでつなぐ</h2><p class="sub">左手だけのルートレス。ルートはベースか右手に任せる形です。カードを押すと上の鍵盤に出ます。</p></div>
-<div class="row"><label for="pkey" class="ask">キー</label><select id="pkey" style="width:110px"></select><button data-m="maj">メジャー</button><button data-m="min">マイナー</button><button data-f="A">Aから</button><button data-f="B">Bから</button><button id="pplay">続けて鳴らす</button></div>
-<div class="prog" id="prog"></div><p class="sub" id="pnote"></p></div></section>
+<section id="v-two-five" hidden><div class="w seqw">
+<div><h2>ジャズの定番進行</h2><p class="sub" id="lcount"></p><select id="lsel" aria-label="進行を選ぶ" style="margin-top:10px"></select><div class="row" id="lcat" style="margin-top:10px"></div><div class="row" id="llist" style="margin-top:10px"></div></div>
+<div class="opts"><label>キー<select id="pkey"></select></label><label>弾き方<select id="lstyle"></select></label><label>リズム<select id="lrhy"><option value="hold">伸ばす</option><option value="char">チャールストン</option></select></label><label>速さ<input id="lbpm" type="number" min="40" max="240" inputmode="numeric"></label></div>
+<div class="row"><button id="lplay">通して鳴らす</button><button id="lloop">くり返す</button><button id="lbass">低音のルートも鳴らす</button><button id="lprev">前のコード</button><button id="lnext">次のコード</button><button id="ledit">並べるで編集</button></div>
+<div><h2 id="ltitle"></h2><p id="ldesc"></p><p class="sub" id="lhow"></p><div class="chart" id="chart"></div></div>
+<div><h2>コードごとの押さえ方</h2><p class="sub">押すとそのコードだけ鳴り、上の鍵盤に大きく出ます。</p><div class="cards" id="lcards"></div></div></div></section>
 
 <section id="v-lookup" hidden><div class="w narrow">
 <div class="row between"><div><h2>押さえた鍵盤からコード名を調べる</h2><p class="sub">上の鍵盤を押すと音が選ばれ、もう一度押すと外れます。</p></div><button id="clr">すべて外す</button></div>
@@ -271,7 +279,7 @@ function sound(ms,gap=0,at=0,len=2.6){
 
 /* ---------- 状態 ---------- */
 const KEY='jazz-chords-v1';
-let S={view:'chords',pc:0,sharp:false,q:'maj7',v:0,pk:0,mode:'maj',form:'A',pi:0,sel:[],seq:['Dm7','G7','Cmaj7','A7b9'],si:0,bpm:100,loop:false,lib:[],lv:'sev',inv:false,ok:0,n:0,quiz:null};
+let S={view:'chords',pc:0,sharp:false,q:'maj7',v:0,pk:0,li:0,ls:'two7',lr:'hold',lb:true,pi:0,sel:[],seq:['Dm7','G7','Cmaj7','A7b9'],si:0,bpm:100,loop:false,lib:[],lv:'sev',inv:false,ok:0,n:0,quiz:null};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,sel:[],quiz:null}))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)};
 const root=()=>(S.sharp?SHARP:FLAT)[S.pc];
 const symHTML=(r,s)=>pretty(r)+(s?`<small>${esc(pretty(s))}</small>`:'');
@@ -302,24 +310,113 @@ function drawChords(full=true){
 }
 const card=(r,x,i,on,rg,ttl)=>{const ns=deco(r,x.ns);return`<button class="card" data-i="${i}" aria-pressed="${on}"><b>${ttl||esc(x.n)}</b><span>${ns.map(n=>pretty(n.name)).join(' ')}${x.o?'　'+esc(x.o):''}</span>${kb(ns,240,58,rg,false)}</button>`};
 
-/* II-V-I */
+/* 定番進行：度数＋コードの種類（:拍数、省略時4拍。%は前のコードをもう1小節） */
+const MIN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const LIB=[
+['II–V–I','メジャーのII–V–I','2m7 5-7 1maj7:8','ジャズで最も多い動き。3度と7度が半音か全音で次へつながる。'],
+['II–V–I','マイナーのII–V–I','2m7b5 5-7b9 1m6:8','マイナーキーの終止。Vは♭9にするのが基本。',1],
+['II–V–I','1小節に2つ入るII–V–I','2m7:2 5-7:2 1maj7','テンポの速い曲やつなぎで出てくる短い形。'],
+['II–V–I','オルタードのII–V–I','2m9 5-7alt 1maj9:8','Vに♯9と♭13を入れて緊張を強めた形。'],
+['II–V–I','13♭9を使うII–V–I','2m9 5-13b9 1-6/9:8','Vに♭9と13度を同時に入れた形。'],
+['II–V–I','裏コードのII–V–I','2m7 b2-7 1maj7:8','V7を♭II7に置き換え、低音が半音ずつ下がる。'],
+['II–V–I','サスで受けるV–I','5-9sus4 5-7b9 1maj9:8','sus4でためてからV7に進み、Iへ解決する。'],
+['II–V–I','マイナーII–Vからメジャーへ','2m7b5 5-7b9 1maj7:8','暗いII–Vから明るいIへ抜ける。'],
+['II–V–I','III–VI–II–V–I','3m7 6-7 2m7 5-7 1maj7:8','II–Vの前にもう1組のII–V（III–VI）を置いた形。'],
+['II–V–I','バックドア終止','4m7 b7-7 1maj7:8','IVm7–♭VII7からIへ入る。V7を使わない柔らかい終止。'],
+['II–V–I','全音ずつ下がるII–V–I','1maj7:8 1m7 4-7 b7maj7:8 b7m7 b3-7 b6maj7:8','Iがマイナーに変わって次のキーのIIになる。「ハウ・ハイ・ザ・ムーン」冒頭の型。'],
+['循環','I–VIm–II–V','1maj7:2 6m7:2 2m7:2 5-7:2','曲の頭や終わりでくり返す基本の循環。'],
+['循環','I–VI7–II–V','1maj7:2 6-7:2 2m7:2 5-7:2','VIをドミナントにしてIIへ進む力を強めた形。'],
+['循環','III–VI–II–V','3m7:2 6-7:2 2m7:2 5-7:2','Iの代わりにIIImで始める循環。'],
+['循環','逆循環（II–V–I–VI）','2m7:2 5-7:2 1maj7:2 6-7:2','IIから始まる循環。'],
+['循環','マイナーの循環','1m7:2 6m7b5:2 2m7b5:2 5-7b9:2','マイナーキーのI–VI–II–V。',1],
+['循環','♯Idimを通る循環','1maj7:2 #1dim7:2 2m7:2 5-7:2','VI7の代わりにdim7を置き、低音が半音で上がる。'],
+['循環','♭IIIdimを通る循環','3m7:2 b3dim7:2 2m7:2 5-7:2','低音がIII、♭III、IIと半音で下がる。'],
+['循環','裏コードの循環','1maj7:2 b3-7:2 2m7:2 b2-7:2','VI7とV7をどちらも裏コードにした形。'],
+['循環','タッド・ダメロンの循環','1maj7:2 b3maj7:2 b6maj7:2 b2maj7:2','「レディ・バード」の終わりで知られる。'],
+['循環','I–IV–III–VI–II–V','1maj7:2 4-7:2 3m7:2 6-7:2 2m7:2 5-7:2 1-6','エンディング前によく使う長めの循環。'],
+['ブルース','基本の12小節ブルース','1-7 % % % 4-7 % 1-7 % 5-7 4-7 1-7 5-7','3つのコードだけの原型。'],
+['ブルース','ジャズ・ブルース','1-7 4-7 1-7 5m7:2 1-7:2 4-7 #4dim7 1-7 3m7:2 6-7:2 2m7 5-7 1-7:2 6-7:2 2m7:2 5-7:2','II–Vを組み込んだ、セッションの標準形。'],
+['ブルース','バード・ブルース','1maj7 7m7b5:2 3-7b9:2 6m7:2 2-7:2 5m7:2 1-7:2 4-7 4m7:2 b7-7:2 3m7:2 6-7:2 b3m7:2 b6-7:2 2m7 5-7 1maj7:2 6-7:2 2m7:2 5-7:2','II–Vの連鎖で埋めた形。「ブルース・フォー・アリス」の型。'],
+['ブルース','マイナー・ブルース','1m7 % % % 4m7 % 1m7 % b6-7 5-7b9 1m7 %','「ミスターP.C.」などの型。9小節目の♭VI7が特徴。',1],
+['スタンダード','「枯葉」の型','2m7 5-7 1maj7 4maj7 7m7b5 3-7b9 6m6 %','メジャーのII–V–Iと平行マイナーのII–V–Iが並ぶ。'],
+['スタンダード','「フライ・ミー・トゥ・ザ・ムーン」の型','6m7 2m7 5-7 1maj7 4maj7 7m7b5 3-7b9 6m7','5度ずつ下がっていく進行。'],
+['スタンダード','「オール・ザ・シングス・ユー・アー」の型','6m7 2m7 5-7 1maj7 4maj7 #4m7:2 7-7:2 3maj7 %','5度の進行のあと、長3度上のキーへ転調する。'],
+['スタンダード','「A列車で行こう」の型','1-6 % 2-7b5 % 2m7 5-7 1-6 2m7:2 5-7:2','3小節目のII7♭5が聴きどころ。'],
+['スタンダード','「イパネマの娘」の型','1maj7 % 2-7 % 2m7 b2-7 1maj7 b2-7','II7からIIm7、裏コードの♭II7へ。'],
+['スタンダード','「サテン・ドール」の型','2m7:2 5-7:2 2m7:2 5-7:2 3m7:2 6-7:2 3m7:2 6-7:2 6m7:2 2-7:2 b6m7:2 b2-7:2 1maj7 %','II–Vを平行に動かしていく。'],
+['スタンダード','「ミスティ」の型','1maj7 5m7:2 1-7:2 4maj7 4m7:2 b7-7:2 1maj7:2 6m7:2 2m7:2 5-7:2 3m7:2 6-7:2 2m7:2 5-7:2','IVへのII–Vとバックドアが続くバラードの型。'],
+['スタンダード','「ゼア・ウィル・ネヴァー・ビー・アナザー・ユー」の型','1maj7 % 7m7b5 3-7b9 6m7 % 5m7 1-7','平行マイナーを経てIVへ向かう。'],
+['スタンダード','「ブルー・ボッサ」の型','1m7 % 4m7 % 2m7b5 5-7b9 1m7 % b3m7 b6-7 b2maj7 % 2m7b5 5-7b9 1m7 2m7b5:2 5-7b9:2','途中で半音上のメジャーに転調する16小節。',1],
+['スタンダード','「マイ・ファニー・ヴァレンタイン」の型','1m 1mM7 1m7 1m6 b6maj7 4m7 2m7b5 5-7b9','コードの中の1音が半音ずつ下がる。',1],
+['スタンダード','リズム・チェンジのAメロ','1-6:2 6-7:2 2m7:2 5-7:2 3m7:2 6-7:2 2m7:2 5-7:2 5m7:2 1-7:2 4-7:2 #4dim7:2 3m7:2 6-7:2 2m7:2 5-7:2','「アイ・ガット・リズム」が元。循環の実践形。'],
+['スタンダード','リズム・チェンジのサビ','3-7 % 6-7 % 2-7 % 5-7 %','ドミナントが5度ずつ下がる。'],
+['クリシェと経過','マイナー・クリシェ','1m 1mM7 1m7 1m6','ルートから半音ずつ1音だけ下がる。',1],
+['クリシェと経過','メジャー・クリシェ','1- 1maj7 1-7 1-6','メジャーコードで同じことをする形。'],
+['クリシェと経過','上がっていくdim','1maj7:2 #1dim7:2 2m7:2 #2dim7:2 3m7','全音の間をdim7で埋める。'],
+['クリシェと経過','IVからIVmへ','4maj7 4m6 3m7 6-7 2m7 5-7 1maj7:8','サブドミナント・マイナーの切ない響き。'],
+['クリシェと経過','ダイアトニックの5度進行','1maj7 4maj7 7m7b5 3m7 6m7 2m7 5-7 1maj7','キーの中の7つのコードをすべて通る。'],
+['クリシェと経過','♭IImaj7で終わる','2m7 5-7 b2maj7 1maj9','Iの直前に半音上のmaj7を挟むエンディング。'],
+['モダン','「ソー・ホワット」の型（半分に短縮）','1m7 % % % % % % % b2m7 % % % 1m7 % % %','1つのコードを長く続けるモードの曲。原曲は32小節。',1],
+['モダン','ドリアンのくり返し','1m9 4-13 1m9 4-13','2つのコードを往復するヴァンプ。',1],
+['モダン','sus4の平行移動','1-9sus4 % b3-9sus4 %','解決させずに響きごと動かす。'],
+['モダン','コルトレーン・チェンジ','2m7:2 b3-7:2 b6maj7:2 7-7:2 3maj7:2 5-7:2 1maj7','II–V–Iの間を長3度ずつの転調で埋める。'],
+['モダン','「ジャイアント・ステップス」の型','1maj7:2 b3-7:2 b6maj7:2 b1-7:2 b4maj7 b7m7:2 b3-7:2 b6maj7:2 b1-7:2 b4maj7:2 5-7:2 1maj7 b5m7:2 b1-7:2 b4maj7 b7m7:2 b3-7:2 b6maj7 2m7:2 5-7:2 1maj7 b5m7:2 b1-7:2 b4maj7 2m7:2 5-7:2','3つのキーを長3度間隔で回る16小節。原曲のキーはB。']
+].map(([g,n,t,u,m],i)=>({i,g,n,t,u,m:!!m}));
+const STY={two7:['両手：左ルート＋7度、右は残りの音','左手はルートと7度（シックスは6度、三和音は5度）、右手で残りを弾く。一人で弾いても響きがそろう。'],twoR:['両手：左ルート、右ルートレス4音','左手は低いルートだけ、右手に3度・7度を含む4音。'],rlA:['左手だけ：ルートレス（Aから）','ルートはベースに任せる形。最初をAフォームで始める。'],rlB:['左手だけ：ルートレス（Bから）','ルートはベースに任せる形。最初をBフォームで始める。'],shell:['左手だけ：シェル','ルート・3度・7度の3音だけ。'],root:['基本形','ルートからそのまま積んだ形。音の並びを覚える用。']};
+const ROM=['','I','II','III','IV','V','VI','VII'];
+const kroot=(k,d)=>{const x=spell(k,d);return x.length>2||(d.length>1&&['Cb','Fb','E#','B#'].includes(x))?FLAT[rpc(x)]:x};
 function prog(){
- const k=FLAT[S.pk],mn=S.mode==='min',two=spell(k,'2'),five=spell(k,'5');
- // Aから始めるとII=A, V=B, I=A
- const F=mn?[[two,'m7b5',['b3','b5','b7','1']],[five,'7alt',by('7alt').r],[k,'m6/9',by('m6/9').r]]:[[two,'m9',by('m9').r],[five,'13',by('13').r],[k,'maj9',by('maj9').r]];
- let prev=null;
- return F.map(([r,s,ds],i)=>{const isA=(S.form==='A')===(i!==1);let ns=close(r,ds,ds[isA?0:2],50);
-  if(prev!==null){const av=a=>a.reduce((x,n)=>x+n.m,0)/a.length;while(av(ns)-prev>6)ns=ns.map(n=>({...n,m:n.m-12}));while(prev-av(ns)>6)ns=ns.map(n=>({...n,m:n.m+12}))}
-  prev=ns.reduce((x,n)=>x+n.m,0)/ns.length;return{r,s,ns,n:(isA?'A':'B')+'フォーム',rn:(mn?['IIm7♭5','V7','Im']:['IIm7','V7','Imaj7'])[i]}});
+ const L=LIB[S.li]||LIB[0],k=(L.m?MIN:FLAT)[S.pk],out=[];
+ for(const t of L.t.split(' ')){
+  if(t==='%'){out.push({...out.at(-1),b:4});continue}
+  const[,d,q,b]=t.match(/^([#b]?\d)-?(.*?)(?::(\d))?$/),dd=({b1:'7',b4:'3'})[d]||d;
+  out.push({r:kroot(k,d),s:q,d,b:+b||4,rn:pretty(dd.replace(/\d/,''))+ROM[num(dd)]+pretty(q)});
+ }
+ let pv=null;const avg=a=>a.reduce((x,n)=>x+n.m,0)/a.length;
+ // 候補の中から、前のコードの手の位置にいちばん近いものを選ぶ
+ const pick=(cs,mid)=>{let b=null,bc=1e9;for(const c of cs){const ref=pv&&pv.length===c.length;
+   const cost=(ref?c.reduce((x,n,i)=>x+Math.abs(n.m-pv[i].m),0)/c.length:pv?Math.abs(avg(c)-avg(pv)):0)+Math.abs(avg(c)-mid)*(pv?.25:1);if(cost<bc-1e-9){bc=cost;b=c}}return pv=b};
+ const rot=(r,ds,firsts,lo,hi)=>firsts.flatMap(d=>{const c=close(r,ds,d,lo),o=[c];while(o.at(-1)[0].m+12<=hi)o.push(o.at(-1).map(n=>({...n,m:n.m+12})));return o});
+ return out.map((c,i)=>{
+  const q=by(c.s),seven=q.t.find(d=>/7$/.test(d)||d==='6'),third=q.t.find(d=>/^b?3$/.test(d)||d==='4');
+  let ds=q.r||q.t;if(c.s==='m7'&&c.d==='3'&&!L.m)ds=q.t; // IIIm7の9度はキーの外の音になるので足さない
+  let ns,n='';const st=S.ls,R=low=>up(c.r,['1'],low)[0];
+  if(st==='root'||(!seven&&st!=='two7'&&st!=='twoR')){ns=up(c.r,q.t,48);n='基本形';pv=null}
+  else if(st==='shell'){ns=pick([up(c.r,['1',third,seven],43),up(c.r,['1',seven,third],43)],54);n=ns[1].d===third?'1–3–7型':'1–7–3型'}
+  else if(st==='rlA'||st==='rlB'){
+   const f=[ds.find(d=>num(d)===3||num(d)===4),ds.find(d=>num(d)===7||num(d)===6)];
+   ns=pick(rot(c.r,ds,pv?f:[f[st==='rlA'?0:1]],50,63),57);n=ds.includes('1')?'ルート入りの4音':ns[0].d===f[0]?'Aフォーム':'Bフォーム'}
+  else if(st==='twoR'){const l=R(36);const rh=pick(rot(c.r,ds,ds,53,67),64);ns=[{...l,h:'左'},...rh.map(x=>({...x,h:'右'}))];n='両手'}
+  else{const l=up(c.r,['1',seven||q.t.find(d=>num(d)===5)],40);let rd=ds.filter(d=>d!==seven);if(rd.length<3&&!rd.includes('1'))rd=[...rd,'1'];
+   const cs=rot(c.r,rd,rd,53,72).filter(x=>x[0].m>l[1].m);ns=[...l.map(x=>({...x,h:'左'})),...pick(cs,67).map(x=>({...x,h:'右'}))];n='両手'}
+  return{...c,ns,n};
+ });
 }
+const hasRoot=ns=>ns.some(n=>n.d==='1');
+const lnotes=c=>S.lb&&!hasRoot(c.ns)?[up(c.r,['1'],36)[0].m,...c.ns.map(n=>n.m)]:c.ns.map(n=>n.m);
 function drawProg(){
- const p=prog(),c=p[S.pi];stage(symHTML(c.r,c.s),`${c.rn}　${c.n}`,deco(c.r,c.ns));
- $('pkey').innerHTML=FLAT.map((n,i)=>`<option value="${i}">${pretty(n)}</option>`).join('');$('pkey').value=S.pk;
- document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
- document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.form));
- $('prog').innerHTML=p.map((x,i)=>card(x.r,{...x,o:x.rn+' '+x.n},i,i===S.pi,range(p.flatMap(y=>y.ns),14),symHTML(x.r,x.s))).join('');
- const a=p[0].ns.map(n=>n.m),b=p[1].ns.map(n=>n.m),z=p[2].ns.map(n=>n.m),keep=(x,y)=>x.filter(m=>y.includes(m)).length;
- $('pnote').textContent=`IIからVは${keep(a,b)}音、VからIは${keep(b,z)}音がそのまま残ります。${S.mode==='min'?'IIm7♭5は9度を足さず、ルートを入れた4音です。':''}`;
+ const L=LIB[S.li]||LIB[0],p=prog();S.pi=Math.min(S.pi,p.length-1);const c=p[S.pi];
+ stage(symHTML(c.r,c.s),`${c.rn}　${c.n}`,deco(c.r,c.ns));shown=lnotes(c);
+ $('lcount').textContent=`${LIB.length}種類を全キーで。通しでも、コードごとでも聞けます。`;
+ const gs=[...new Set(LIB.map(x=>x.g))];$('lsel').innerHTML=gs.map(g=>`<optgroup label="${g}">${LIB.filter(x=>x.g===g).map(x=>`<option value="${x.i}">${x.n}</option>`).join('')}</optgroup>`).join('');$('lsel').value=L.i;
+ $('lcat').innerHTML=[...new Set(LIB.map(x=>x.g))].map(g=>`<button data-c="${g}" aria-pressed="${g===L.g}">${g}</button>`).join('');
+ $('llist').innerHTML=LIB.filter(x=>x.g===L.g).map(x=>`<button data-n="${x.i}" aria-pressed="${x===L}">${x.n}</button>`).join('');
+ const ks=L.m?MIN:FLAT;$('pkey').innerHTML=ks.map((n,i)=>`<option value="${i}">${pretty(n)}${L.m?'マイナー':'メジャー'}</option>`).join('');$('pkey').value=S.pk;
+ $('lstyle').innerHTML=Object.entries(STY).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('lstyle').value=S.ls;$('lrhy').value=S.lr;
+ if(document.activeElement!==$('lbpm'))$('lbpm').value=S.bpm;
+ $('lplay').textContent=playing>=0?'止める':'通して鳴らす';$('lloop').setAttribute('aria-pressed',S.loop);$('lbass').setAttribute('aria-pressed',S.lb);$('lbass').disabled=p.every(x=>hasRoot(x.ns));
+ $('ltitle').textContent=L.n;$('ldesc').textContent=L.u;$('lhow').textContent=STY[S.ls][1];
+ let h='',beat=0;p.forEach((x,i)=>{if(beat%4===0)h+='<div class="bar">';h+=`<button data-i="${i}" class="${i===playing?'now':''}" aria-pressed="${i===S.pi}">${pretty(x.r)+esc(pretty(x.s))}<span>${x.rn}</span></button>`;beat+=x.b;if(beat%4===0){h+='</div>';for(let k=8;k<=x.b;k+=4)h+=`<div class="bar"><button data-i="${i}" class="${i===playing?'now':''}" aria-label="${pretty(cname(x))}を続ける">％</button></div>`}});
+ $('chart').innerHTML=h;
+ const rg=range(p.flatMap(y=>y.ns),14);
+ $('lcards').innerHTML=p.map((x,i)=>i&&x.r===p[i-1].r&&x.s===p[i-1].s?'':card(x.r,{...x,o:x.rn},i,i===S.pi,rg,symHTML(x.r,x.s))).join('');
+}
+function lstep(i){
+ const p=prog();if(i>=p.length){if(S.loop)i=0;else{playing=-1;return draw()}}
+ playing=S.pi=i;draw();const c=p[i],bt=60/S.bpm,ms=lnotes(c);
+ if(S.lr==='char'){for(let b=0;b<c.b;b+=4){sound(ms,0,b*bt,Math.max(.5,bt*.9));sound(ms,0,(b+5/3)*bt,Math.max(.5,bt*Math.min(2,c.b-b-5/3)))}}
+ else for(let b=0;b<c.b;b+=4)sound(ms,0,b*bt,Math.max(.6,Math.min(4,c.b)*bt*1.05));
+ timer=setTimeout(()=>lstep(i+1),c.b*bt*1000);
 }
 
 /* 並べる：各コードは {r:ルート名, s:種類, v:押さえ方の番号, b:拍数} */
@@ -430,14 +527,24 @@ on('roots','button',d=>{S.pc=+d.pc;draw();refocus(`[data-pc="${d.pc}"]`);sound(s
 on('groups','button',d=>{S.q=({メジャー:'maj7',マイナー:'m7',ドミナント:'7',sus:'7sus4',dim:'m7b5'})[d.g];S.v=0;draw();refocus(`[data-g="${d.g}"]`);sound(shown)});
 on('quals','button',(d,b)=>{const i=[...$('quals').children].indexOf(b);S.q=d.q;S.v=0;draw();$('quals').children[i].focus({preventScroll:true});sound(shown)});
 on('vs','.card',d=>{S.v=+d.i;draw(false);sound(shown)});
-on('prog','.card',d=>{S.pi=+d.i;draw();$('prog').children[S.pi].focus({preventScroll:true});sound(shown)});
 on('found','.card',d=>{S.pc=+d.p;S.q=d.s;S.v=0;go('chords')});
 $('acc').onclick=()=>{S.sharp=!S.sharp;draw()};
 $('chordBtn').onclick=()=>sound(shown);$('arpBtn').onclick=()=>sound(shown,.28);
-$('pkey').onchange=e=>{S.pk=+e.target.value;draw()};
-document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;draw()});
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.form=b.dataset.f;draw()});
-$('pplay').onclick=()=>prog().forEach((c,i)=>sound(c.ns.map(n=>n.m),0,i*1.3,i<2?1.8:3.2));
+const lset=f=>{if(playing>=0)halt();f();draw()};
+const lpick=i=>{lset(()=>S.pi=i);sound(shown)};
+on('lcat','button',d=>{lset(()=>{S.li=LIB.find(x=>x.g===d.c).i;S.pi=0});refocus(`[data-c="${d.c}"]`)});
+on('llist','button',d=>{lset(()=>{S.li=+d.n;S.pi=0});refocus(`#llist [data-n="${d.n}"]`)});
+on('chart','button',d=>{lpick(+d.i);refocus(`#chart [data-i="${d.i}"]`)});
+on('lcards','.card',d=>{lpick(+d.i);refocus(`#lcards [data-i="${d.i}"]`)});
+$('lsel').onchange=e=>lset(()=>{S.li=+e.target.value;S.pi=0});
+$('pkey').onchange=e=>lset(()=>S.pk=+e.target.value);
+$('lstyle').onchange=e=>{lset(()=>S.ls=e.target.value);sound(shown)};
+$('lrhy').onchange=e=>lset(()=>S.lr=e.target.value);
+$('lbpm').onchange=e=>{S.bpm=Math.max(40,Math.min(240,+e.target.value||100));e.target.value=S.bpm;save()};
+$('lplay').onclick=()=>{if(playing>=0){halt();draw()}else lstep(0)};
+$('lloop').onclick=()=>{S.loop=!S.loop;draw()};$('lbass').onclick=()=>{S.lb=!S.lb;draw()};
+$('lprev').onclick=()=>lpick((S.pi-1+prog().length)%prog().length);$('lnext').onclick=()=>lpick((S.pi+1)%prog().length);
+$('ledit').onclick=()=>{const g={two7:'両手',twoR:'両手',rlA:'ルートレス',rlB:'ルートレス',shell:'シェル',root:'展開形'}[S.ls];pushH();S.seq=prog().map(c=>{const vs=voicings(c.r,by(c.s)),low=c.ns[0].d,a=vs.findIndex(x=>x.g===g&&x.ns[0].d===low),b=vs.findIndex(x=>x.g===g);return{r:c.r,s:c.s,v:Math.max(0,a<0?b:a),b:c.b}});S.si=0;go('sequence')};
 $('clr').onclick=()=>{S.sel=[];draw()};
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.lv=b.dataset.l;newQuiz();draw()});
 $('inv').onclick=()=>{S.inv=!S.inv;newQuiz();draw()};
@@ -494,10 +601,10 @@ function start(d){
  try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
  if(d&&d.view)Object.assign(S,d);
  const h=location.hash.slice(1);if(h&&$('v-'+h))S.view=h;
- if(!by(S.q))S.q='maj7';
+ if(!by(S.q))S.q='maj7';if(!LIB[S.li])S.li=0;if(!STY[S.ls])S.ls='two7';
  S.seq=(S.seq||[]).map(c=>typeof c==='string'?item(c):c).filter(c=>c&&by(c.s));S.lib=S.lib||[];draw();ro.observe($('kb'));
 }
-window.__t={item,split,smooth,shift,load,PRE,iv,invN,voicings,Q,FLAT,SHARP,spell,semi,rpc,parse,identify,prog,S,by};
+window.__t={item,split,smooth,shift,load,PRE,iv,invN,LIB,STY,MIN,voicings,Q,FLAT,SHARP,spell,semi,rpc,parse,identify,prog,S,by};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
